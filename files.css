@@ -1,0 +1,68 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  color: #24292f;
+  background: #ffffff;
+}
+.fx-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #d0d7de;
+}
+.fx-title { font-weight: 700; margin-right: auto; }
+.fx-head button {
+  border: 1px solid #d0d7de;
+  background: #f6f8fa;
+  color: #24292f;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.fx-head button:hover:not(:disabled) { background: #eaeef2; }
+.fx-head button:disabled { opacity: 0.45; cursor: default; }
+.fx-pick { background: #2f81f7 !important; color: #fff !important; border-color: #2f81f7 !important; }
+.fx-pick:hover { background: #1f6feb !important; }
+.fx-crumb {
+  padding: 10px 18px;
+  color: #57606a;
+  font-size: 12px;
+  border-bottom: 1px solid #d8dee4;
+  word-break: break-all;
+}
+.fx-list { padding: 8px 10px; }
+.fx-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #24292f;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fx-row:hover { background: #f0f4f9; }
+.fx-row .fx-ico { width: 20px; text-align: center; font-size: 16px; }
+.fx-row .fx-name { flex: 1; word-break: break-all; }
+.fx-row .fx-meta { color: #8b949e; font-size: 12px; white-space: nowrap; }
+.fx-row.is-dir .fx-name { font-weight: 600; }
+.fx-row.is-file:not(.can-open) { cursor: default; color: #57606a; }
+.fx-empty { padding: 40px 18px; text-align: center; color: #8b949e; }
+.fx-status { padding: 6px 18px; min-height: 20px; color: #cf222e; font-size: 12px; }
+.fx-foot {
+  margin: 8px 18px 20px;
+  padding-top: 10px;
+  border-top: 1px solid #d8dee4;
+  color: #8b949e;
+  font-size: 12px;
+}

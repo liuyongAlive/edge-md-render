@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Canvas 渲染器</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #error {
+      display: none;
+      margin: 0;
+      padding: 12px;
+      color: #cf222e;
+      background: #fff5f5;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <pre id="error"></pre>
+  <script src="canvas-runner.js"></script>
+</body>
+</html>

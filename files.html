@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>浏览本地目录</title>
+  <link rel="stylesheet" href="files.css">
+</head>
+<body>
+  <header class="fx-head">
+    <div class="fx-title">📁 本地目录</div>
+    <button type="button" id="pickDir" class="fx-pick">选择目录…</button>
+    <button type="button" id="goUp" class="fx-up" disabled>↑ 上级</button>
+    <button type="button" id="refresh" class="fx-up" disabled>↻ 刷新</button>
+  </header>
+  <div id="crumb" class="fx-crumb">尚未选择目录</div>
+  <div id="list" class="fx-list"></div>
+  <div id="status" class="fx-status"></div>
+  <div class="fx-foot">点击 .md / .txt 等文本文件即可在新标签页打开编辑器（带实时预览）。</div>
+  <script src="files.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# 构建产物 / 发布包（请用 GitHub Releases 分发，不要提交到仓库）
+*.zip
+
+# 依赖目录
+node_modules/
+
+# 编辑器 / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 操作系统生成文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 日志与临时文件
+*.log
+*.tmp
+*.bak
+
+# WorkBuddy 项目数据（非扩展源码）
+.workbuddy/

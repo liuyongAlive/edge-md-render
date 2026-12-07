@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私政策 — Markdown 渲染助手</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      color: #24292f;
+      background: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+    h1 { font-size: 26px; margin: 0 0 8px; }
+    h2 { font-size: 20px; margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #d0d7de; }
+    h3 { font-size: 16px; margin: 24px 0 8px; }
+    p, li { margin: 8px 0; }
+    strong { font-weight: 600; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #d0d7de; padding: 8px 12px; text-align: left; vertical-align: top; }
+    th { background: #f6f8fa; }
+    code {
+      padding: 0.15em 0.4em; background: #f6f8fa; border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em;
+    }
+    .note { padding: 12px 16px; background: #ddf4ff; border-left: 4px solid #0969da; border-radius: 0 6px 6px 0; }
+    .muted { color: #57606a; font-size: 13px; }
+    hr { border: 0; border-top: 1px solid #d0d7de; margin: 32px 0; }
+  </style>
+</head>
+<body>
+
+<h1>隐私政策（Privacy Policy）</h1>
+<p class="muted">生效日期：2026-11-23</p>
+
+<p>本扩展用于把纯文本页面（例如自托管 Forgejo/Gitea 的 Markdown 附件）渲染为带格式的文档，并提供代码高亮、Mermaid 图表、源码编辑与另存为 .md 的功能。</p>
+
+<h2>数据收集</h2>
+<p><strong>我们不收集、不上传、不共享任何用户数据。</strong></p>
+<ul>
+  <li>扩展没有后端服务，不向任何服务器发送页面内容、文件内容、网址或使用统计。</li>
+  <li>扩展不包含任何分析、广告或遥测 SDK。</li>
+  <li>扩展不读取与当前匹配页面无关的浏览历史、Cookie 或其他网站内容。</li>
+</ul>
+
+<h2>本地存储的数据</h2>
+<table>
+  <thead>
+    <tr><th>数据</th><th>存储位置</th><th>用途</th><th>是否离开设备</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>用户设置（匹配地址、主题、自动渲染、高亮、Mermaid 开关）</td><td>Chrome/Edge <code>storage.sync</code></td><td>记住偏好设置</td><td>仅通过浏览器账号同步到用户自己的其他设备</td></tr>
+    <tr><td>编辑中的草稿</td><td>当前页面的 <code>localStorage</code></td><td>刷新页面后恢复未保存的编辑</td><td>否</td></tr>
+    <tr><td>已另存的文件</td><td>用户通过文件选择器或下载指定的本地路径</td><td>保存编辑结果</td><td>否</td></tr>
+  </tbody>
+</table>
+
+<h2>权限说明</h2>
+<ul>
+  <li><code>storage</code>：保存上述设置。</li>
+  <li><code>declarativeNetRequest</code>：仅在用户开启「强制内联显示」时，修改匹配附件 URL 的响应头，使浏览器显示文本而非下载。</li>
+  <li><code>scripting</code>：仅在检测到 Mermaid 代码块时，注入扩展包自带的 Mermaid 库。该库随扩展分发，不来自远程服务器。</li>
+  <li><code>host_permissions: &lt;all_urls&gt;</code>：读取用户正在查看的页面文本以便渲染；仅在用户配置的匹配页面上生效。</li>
+</ul>
+
+<h2>第三方库</h2>
+<p>以下开源库随扩展一起打包，运行时不从外部加载：marked（Markdown 解析）、DOMPurify（HTML 净化）、highlight.js（代码高亮）、Mermaid（图表渲染）。</p>
+
+<h2>数据处理方式</h2>
+<p>所有解析、净化、高亮与渲染都在用户浏览器本地完成。渲染后的内容仅显示在当前页面中。</p>
+
+<h2>联系我们</h2>
+<p>如有隐私相关问题，请在商店列表页提供的支持联系方式处联系开发者。</p>
+
+<hr>
+
+<h1>Privacy Policy (English)</h1>
+<p class="muted">Effective date: 2026-11-23</p>
+
+<p>This extension renders plain-text pages (such as Markdown attachments on self-hosted Forgejo/Gitea instances) into formatted documents, with syntax highlighting, Mermaid diagrams, source editing and "Save as .md".</p>
+
+<p class="note"><strong>We do not collect, upload, or share any user data.</strong> The extension has no backend, contains no analytics/advertising/telemetry SDK, and never transmits page content to any server.</p>
+
+<p>Data stored locally: user preferences in <code>storage.sync</code> (synced only to the user's own browser account); edit drafts in the current page's <code>localStorage</code>; saved files at a path chosen by the user. All parsing and rendering happen locally in the browser. marked, DOMPurify, highlight.js and Mermaid are bundled with the extension and are never fetched remotely.</p>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Markdown 渲染助手 — Forgejo 文本附件",
+  "version": "1.1.0",
+  "description": "打开纯文本自动渲染 Markdown，支持代码高亮、Mermaid 图表、源码编辑、另存为 .md 与导出独立 HTML。",
+  "icons": {
+    "128": "store/icon-128.png",
+    "300": "store/icon-300.png"
+  },
+  "permissions": ["storage", "declarativeNetRequest", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["lib/marked.min.js", "lib/purify.min.js", "lib/highlight.min.js", "content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "sandbox": {
+    "pages": ["canvas-runner.html"]
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["canvas-runner.html", "canvas-runner.js", "export.css"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "Markdown 工具",
+    "default_popup": "popup.html"
+  }
+}

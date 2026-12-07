@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Markdown 工具</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-head">Forgejo Markdown</div>
+  <button type="button" id="editCurrent" class="popup-item">
+    <span class="popup-ico">✎</span>
+    <span class="popup-label">编辑当前页面<small>在当前标签页打开 Markdown 编辑器</small></span>
+  </button>
+  <button type="button" id="openLocal" class="popup-item">
+    <span class="popup-ico">📂</span>
+    <span class="popup-label">打开本地 .md 文件<small>从电脑选择文件，在新标签页编辑</small></span>
+  </button>
+  <input type="file" id="fileInput" accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" hidden>
+  <button type="button" id="openDir" class="popup-item">
+    <span class="popup-ico">🗂</span>
+    <span class="popup-label">打开本地目录<small>在编辑器左侧浏览目录，快速切换文件查看和编辑</small></span>
+  </button>
+  <div class="popup-sep"></div>
+  <button type="button" id="openOptions" class="popup-item compact">
+    <span class="popup-ico">⚙</span>
+    <span class="popup-label">设置</span>
+  </button>
+  <div id="msg" class="popup-msg"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

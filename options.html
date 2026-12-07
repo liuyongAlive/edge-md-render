@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forgejo Markdown 渲染 · 设置</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 24px;
+      background: #f6f8fa;
+      color: #24292f;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 32px;
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 12px;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    .hint { margin: 0 0 24px; color: #57606a; }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .field { display: block; margin-top: 20px; font-weight: 600; }
+    .field small { display: block; margin-top: 4px; color: #57606a; font-weight: 400; }
+    textarea, select {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      font: inherit;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #ffffff;
+      color: #24292f;
+    }
+    select { font-family: inherit; }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    button {
+      padding: 8px 18px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      background: #f6f8fa;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.primary {
+      color: #ffffff;
+      background: #1f883d;
+      border-color: #1a7f37;
+    }
+    #status { color: #1a7f37; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Forgejo Markdown 自动渲染</h1>
+    <p class="hint">打开匹配的纯文本页面时，自动按 Markdown 渲染。工具栏可随时切回源码。</p>
+
+    <label class="row"><input type="checkbox" id="enabled"> 启用扩展</label>
+    <label class="row"><input type="checkbox" id="autoRender"> 自动渲染（关闭时显示手动按钮）</label>
+    <label class="row"><input type="checkbox" id="forceInline"> 强制内联显示（附件被下载而不是打开时开启）</label>
+    <label class="row"><input type="checkbox" id="highlightCode"> 代码语法高亮</label>
+    <label class="row"><input type="checkbox" id="renderMermaid"> Mermaid 图表渲染（mermaid 代码块）</label>
+
+    <label class="field">
+      匹配地址
+      <small>每行一个，支持 * 通配符；例如 http://10.126.126.1:3000/attachments/*</small>
+      <textarea id="patterns" rows="6" spellcheck="false"></textarea>
+    </label>
+
+    <label class="field">
+      渲染主题
+      <select id="theme">
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
+        <option value="auto">跟随系统</option>
+      </select>
+    </label>
+
+    <div class="actions">
+      <button class="primary" id="save" type="button">保存</button>
+      <button id="reset" type="button">恢复默认</button>
+      <span id="status"></span>
+    </div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>
