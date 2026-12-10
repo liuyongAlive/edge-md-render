@@ -81,8 +81,8 @@
 
     <label class="field">
       匹配地址
-      <small>每行一个，支持 * 通配符；例如 http://10.126.126.1:3000/attachments/*</small>
-      <textarea id="patterns" rows="6" spellcheck="false"></textarea>
+      <small>每行一个，支持 * 通配符。示例：http://127.0.0.1:3000/attachments/*、file:///*.md。本地 file:// 页面需在扩展详情里开启「允许访问文件 URL」。</small>
+      <textarea id="patterns" rows="8" spellcheck="false"></textarea>
     </label>
 
     <label class="field">
@@ -100,6 +100,7 @@
       <span id="status"></span>
     </div>
   </div>
+  <script src="i18n.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

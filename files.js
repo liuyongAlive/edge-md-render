@@ -1,5 +1,10 @@
 'use strict';
 
+var T = (window.__mdI18n && window.__mdI18n.t) || function (s) { return s; };
+var localizeDom = (window.__mdI18n && window.__mdI18n.localizeDom) || function () {};
+localizeDom(document.body);
+document.title = T('浏览本地目录');
+
 const pickBtn = document.getElementById('pickDir');
 const upBtn = document.getElementById('goUp');
 const refreshBtn = document.getElementById('refresh');
@@ -58,7 +63,7 @@ function makeRow(ico, name, meta, className, onClick) {
 async function showDirectory() {
   setStatus('');
   if (typeof window.showDirectoryPicker !== 'function') {
-    setStatus('当前浏览器不支持目录选择（需桌面版 Edge/Chrome 86+）。');
+    setStatus(T('当前浏览器不支持目录选择（需桌面版 Edge/Chrome 86+）。'));
     return;
   }
   try {
@@ -67,7 +72,7 @@ async function showDirectory() {
     await render();
   } catch (err) {
     if (err && err.name === 'AbortError') return;
-    setStatus('打开目录失败：' + ((err && err.message) || err));
+    setStatus(T('打开目录失败：') + ((err && err.message) || err));
   }
 }
 
@@ -80,7 +85,7 @@ async function render() {
   setStatus('');
 
   if (!(await ensurePermission(currentHandle))) {
-    listEl.innerHTML = '<div class="fx-empty">没有目录读取权限</div>';
+    listEl.innerHTML = '<div class="fx-empty">' + T('没有目录读取权限') + '</div>';
     return;
   }
 
@@ -94,9 +99,9 @@ async function render() {
       if (handle.kind === 'directory') dirs.push({ name: name, handle: handle });
       else files.push({ name: name, handle: handle });
     }
-    if (count > MAX_ENTRIES) setStatus('文件过多，仅显示前 ' + MAX_ENTRIES + ' 项。');
+    if (count > MAX_ENTRIES) setStatus(T('文件过多，仅显示前 ') + MAX_ENTRIES + T('项'));
   } catch (err) {
-    listEl.innerHTML = '<div class="fx-empty">读取目录失败：' +
+    listEl.innerHTML = '<div class="fx-empty">' + T('读取目录失败：') +
       ((err && err.message) || err) + '</div>';
     return;
   }
@@ -105,7 +110,7 @@ async function render() {
   files.sort(function (a, b) { return a.name.localeCompare(b.name, 'zh-CN'); });
 
   if (!dirs.length && !files.length) {
-    listEl.innerHTML = '<div class="fx-empty">此目录为空</div>';
+    listEl.innerHTML = '<div class="fx-empty">' + T('此目录为空') + '</div>';
     return;
   }
 
@@ -129,12 +134,12 @@ async function openFile(fileHandle, name) {
   setStatus('');
   try {
     if (!(await ensurePermission(fileHandle))) {
-      setStatus('没有文件读取权限');
+      setStatus(T('没有文件读取权限'));
       return;
     }
     const file = await fileHandle.getFile();
     if (file.size > MAX_BYTES) {
-      setStatus('文件超过 5MB，未载入编辑器：' + formatSize(file.size));
+      setStatus(T('文件超过 5MB，未载入编辑器：') + formatSize(file.size));
       return;
     }
     const content = await file.text();
@@ -149,7 +154,7 @@ async function openFile(fileHandle, name) {
       '&name=' + encodeURIComponent(name);
     await chrome.tabs.create({ url: url });
   } catch (err) {
-    setStatus('打开文件失败：' + ((err && err.message) || err));
+    setStatus(T('打开文件失败：') + ((err && err.message) || err));
   }
 }
 

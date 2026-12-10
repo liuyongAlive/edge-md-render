@@ -1,15 +1,39 @@
 (function () {
   'use strict';
 
+  const T = (window.__mdI18n && window.__mdI18n.t) || function (s) { return s; };
+  const localizeDom = (window.__mdI18n && window.__mdI18n.localizeDom) || function () {};
+
+  const DEFAULT_PATTERNS = [
+    'http://127.0.0.1:3000/attachments/*',
+    'http://10.126.126.1:3000/attachments/*',
+    'file:///*.md',
+    'file://wsl$*.md'
+  ];
+  const LEGACY_DEFAULT_PATTERNS = ['http://10.126.126.1:3000/attachments/*'];
+
   const DEFAULT_SETTINGS = {
     enabled: true,
     autoRender: true,
-    patterns: ['http://10.126.126.1:3000/attachments/*'],
+    patterns: DEFAULT_PATTERNS.slice(),
     theme: 'light',
     forceInline: false,
     highlightCode: true,
     renderMermaid: true
   };
+
+  function normalizeSettings(settings) {
+    const cfg = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+    if (!Array.isArray(cfg.patterns) || !cfg.patterns.length) {
+      cfg.patterns = DEFAULT_PATTERNS.slice();
+    } else if (
+      cfg.patterns.length === 1 &&
+      cfg.patterns[0] === LEGACY_DEFAULT_PATTERNS[0]
+    ) {
+      cfg.patterns = DEFAULT_PATTERNS.slice();
+    }
+    return cfg;
+  }
 
   const ROOT_ID = '__forgejo_md_root';
   const BAR_ID = '__forgejo_md_bar';
@@ -260,11 +284,22 @@
   function defaultFileName() {
     // 独立编辑器页没有附件 URL，固定用一个稳定名字，避免回退成 "editor.html.md"
     if (location.pathname === '/editor.html') return 'document.md';
-    const seg = location.pathname.split('/').filter(Boolean).pop() || 'document';
-    const short = /^[0-9a-f]{8}-/i.test(seg)
-      ? seg.slice(0, 8)
-      : seg.replace(/[^\w\u4e00-\u9fa5.-]/g, '');
-    return (short || 'document') + '.md';
+    let seg = location.pathname.split('/').filter(Boolean).pop() || 'document';
+    // location.pathname 可能是百分号编码（中文/日文/空格），先按 UTF-8 解码
+    try {
+      seg = decodeURIComponent(seg);
+    } catch (e) {
+      // 含非法 % 序列时保留原值
+    }
+    // 只有完整 UUID（Forgejo 附件名）才截短，普通文件名里的短横线一律保留
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(seg)) {
+      seg = seg.slice(0, 8);
+    }
+    // 去掉已带的 Markdown 扩展名，避免生成 xxx.md.md
+    seg = seg.replace(/\.(md|markdown|mdown|txt)$/i, '');
+    // 只剔除文件系统不允许的字符，保留中文、日文、空格、连字符等
+    seg = seg.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').trim();
+    return (seg || 'document') + '.md';
   }
 
   function toast(message) {
@@ -297,16 +332,16 @@
     if (app.fileHandle) {
       try {
         if (!(await ensureDirPermission(app.fileHandle, true))) {
-          toast('没有该文件的写入权限');
+          toast(T('没有该文件的写入权限'));
           return false;
         }
         await writeFileTo(app.fileHandle, text);
         saveDraft(text);
-        toast('已保存 ' + app.fileHandle.name);
+        toast(T('已保存') + ' ' + app.fileHandle.name);
         return true;
       } catch (err) {
         if (err && err.name === 'NotAllowedError') {
-          toast('没有该文件的写入权限');
+          toast(T('没有该文件的写入权限'));
           return false;
         }
         app.fileHandle = null; // 写回失败则降级为另存
@@ -319,7 +354,7 @@
           app.fileHandle = await window.showSaveFilePicker({
             suggestedName: name,
             types: [{
-              description: 'Markdown 文档',
+              description: T('Markdown 文档'),
               accept: { 'text/markdown': ['.md', '.markdown', '.txt'] }
             }]
           });
@@ -327,7 +362,7 @@
         }
         await writeFileTo(app.fileHandle, text);
         saveDraft(text);
-        toast('已保存到 ' + app.fileHandle.name);
+        toast(T('已保存到') + ' ' + app.fileHandle.name);
         return true;
       } catch (err) {
         if (err && err.name === 'AbortError') return false;
@@ -344,7 +379,7 @@
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     saveDraft(text);
-    toast('已下载 ' + name);
+    toast(T('已下载') + ' ' + name);
     return true;
   }
 
@@ -373,7 +408,7 @@
       wrap.className = 'mermaid-block';
       const target = document.createElement('div');
       target.className = 'mermaid';
-      target.textContent = '正在渲染图表…';
+      target.textContent = T('正在渲染图表…');
       wrap.appendChild(target);
       pre.parentNode.replaceChild(wrap, pre);
       blocks.push({ node: target, source: source });
@@ -432,7 +467,7 @@
       }).catch(function (err) {
         const pre = document.createElement('pre');
         pre.className = 'md-mermaid-error';
-        pre.textContent = block.source + '\n\n[Mermaid 渲染失败] ' +
+        pre.textContent = block.source + '\n\n' + T('[Mermaid 渲染失败]') + ' ' +
           (err && err.message ? err.message : err);
         if (block.node.parentNode) {
           block.node.parentNode.replaceChild(pre, block.node);
@@ -480,7 +515,7 @@
       wrap.setAttribute('data-code', source); // 导出 HTML 时用于降级显示源码
       const frame = document.createElement('iframe');
       frame.className = 'md-canvas-frame';
-      frame.title = 'Canvas 绘图';
+      frame.title = T('Canvas 绘图');
       frame.setAttribute('scrolling', 'no');
       frame.style.aspectRatio = width + ' / ' + height;
       frame.style.height = 'auto';
@@ -488,7 +523,7 @@
       frame.addEventListener('error', function () {
         const p = document.createElement('pre');
         p.className = 'md-canvas-error';
-        p.textContent = source + '\n\n[Canvas 运行页加载失败，显示源码]';
+        p.textContent = source + '\n\n' + T('[Canvas 运行页加载失败，显示源码]');
         if (wrap.parentNode) wrap.parentNode.replaceChild(p, wrap);
       });
       wrap.appendChild(frame);
@@ -541,7 +576,7 @@
       blocks.forEach(function (block) {
         const pre = document.createElement('pre');
         pre.className = 'md-mermaid-error';
-        pre.textContent = block.source + '\n\n[Mermaid 未加载，显示源码]';
+        pre.textContent = block.source + '\n\n' + T('[Mermaid 未加载，显示源码]');
         if (block.node.parentNode) {
           block.node.parentNode.replaceChild(pre, block.node);
         }
@@ -571,6 +606,8 @@
         '<button type="button" id="resumeEdit">重新编辑</button>' +
         '<button type="button" id="closeTab">关闭标签页</button>';
       document.body.appendChild(empty);
+
+      localizeDom(empty);
       empty.querySelector('#resumeEdit').addEventListener('click', function () {
         empty.remove();
         enterEditor();
@@ -636,6 +673,7 @@
       '<button type="button" data-f="close" title="关闭">✕</button>' +
       '<span class="md-find-count"></span>';
     overlay.insertBefore(panel, overlay.querySelector('.md-editor-main'));
+    localizeDom(panel);
     const q = panel.querySelector('.md-find-q');
     const r = panel.querySelector('.md-find-r');
     const count = panel.querySelector('.md-find-count');
@@ -653,7 +691,7 @@
         }
       }
       idx = -1;
-      count.textContent = needle ? matches.length + ' 处' : '';
+      count.textContent = needle ? matches.length + ' ' + T('处') : '';
     }
     function go(step) {
       if (!matches.length) return;
@@ -699,7 +737,7 @@
         out += ta.value.slice(from);
         replaceRange(ta, 0, ta.value.length, out);
         scan();
-        count.textContent = '已替换 ' + n + ' 处';
+        count.textContent = T('已替换') + ' ' + n + ' ' + T('处');
       }
     });
     scan();
@@ -724,6 +762,7 @@
         '</div>' +
       '</div>';
     overlay.appendChild(panel);
+    localizeDom(panel);
     const cols = panel.querySelector('.md-tbl-cols');
     const rows = panel.querySelector('.md-tbl-rows');
     const grid = panel.querySelector('.md-tbl-grid');
@@ -731,13 +770,13 @@
     function buildGrid() {
       const c = Math.max(1, Math.min(10, parseInt(cols.value, 10) || 3));
       const r = Math.max(1, Math.min(30, parseInt(rows.value, 10) || 3));
-      let html = '<div class="md-tbl-tag">表头</div>';
+      let html = '<div class="md-tbl-tag">' + T('表头') + '</div>';
       for (let j = 0; j < c; j++) {
         html += '<div class="md-tbl-cell"><input type="text" data-r="-1" data-c="' + j +
-          '" value="列' + (j + 1) + '"></div>';
+          '" value="' + T('列') + (j + 1) + '"></div>';
       }
       for (let i = 0; i < r; i++) {
-        html += '<div class="md-tbl-tag">行' + (i + 1) + '</div>';
+        html += '<div class="md-tbl-tag">' + T('行') + (i + 1) + '</div>';
         for (let j = 0; j < c; j++) {
           html += '<div class="md-tbl-cell"><input type="text" data-r="' + i +
             '" data-c="' + j + '" value=""></div>';
@@ -807,6 +846,7 @@
         '</div>' +
       '</div>';
     overlay.appendChild(panel);
+    localizeDom(panel);
     const code = panel.querySelector('.md-mermaid-code');
     code.value = MERMAID_TEMPLATES[names[0]];
     panel.addEventListener('click', function (e) {
@@ -823,7 +863,7 @@
       e.stopPropagation();
       if (b.getAttribute('data-d') === 'cancel') { panel.remove(); return; }
       const v = code.value.trim();
-      if (!v) { toast('图表内容不能为空'); return; }
+      if (!v) { toast(T('图表内容不能为空')); return; }
       insertBlock(ta, '```mermaid\n' + v + '\n```');
       panel.remove();
     });
@@ -935,6 +975,7 @@
         '</div>' +
       '</div>';
     overlay.appendChild(panel);
+    localizeDom(panel);
     const code = panel.querySelector('.md-mermaid-code');
     code.value = config.templates[names[0]];
     panel.addEventListener('click', function (e) {
@@ -951,9 +992,9 @@
       e.stopPropagation();
       if (b.getAttribute('data-d') === 'cancel') { panel.remove(); return; }
       const v = code.value.trim();
-      if (!v) { toast('内容不能为空'); return; }
+      if (!v) { toast(T('内容不能为空')); return; }
       if (config.lang === 'svg' && !/^<svg[\s>]/i.test(v)) {
-        toast('SVG 内容需要以 <svg 开头');
+        toast(T('SVG 内容需要以 <svg 开头'));
         return;
       }
       insertBlock(ta, '```' + config.lang + '\n' + v + '\n```');
@@ -1032,12 +1073,12 @@
         const image = document.createElement('img');
         image.className = 'md-canvas-image';
         image.src = img;
-        image.alt = 'Canvas 绘图';
+        image.alt = T('Canvas 绘图');
         wrap.replaceChildren(image);
       } else {
         const pre = document.createElement('pre');
         pre.className = 'md-canvas-code';
-        pre.textContent = source + '\n\n[Canvas 快照未生成，已显示源码]';
+        pre.textContent = source + '\n\n' + T('[Canvas 快照未生成，已显示源码]');
         wrap.replaceChildren(pre);
       }
     }));
@@ -1047,7 +1088,7 @@
     return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n' +
       '  <meta charset="UTF-8">\n' +
       '  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
-      '  <title>' + escapeHtml(title || 'Markdown 文档') + '</title>\n' +
+      '  <title>' + escapeHtml(title || T('Markdown 文档')) + '</title>\n' +
       '  <style>\n' + css + '\n  </style>\n' +
       '</head>\n<body class="theme-' + (theme === 'dark' ? 'dark' : 'light') + '">\n' +
       '  <div class="container">\n' + bodyHtml + '\n  </div>\n' +
@@ -1060,12 +1101,12 @@
       try {
         const handle = await window.showSaveFilePicker({
           suggestedName: name,
-          types: [{ description: 'HTML 文档', accept: { 'text/html': ['.html', '.htm'] } }]
+          types: [{ description: T('HTML 文档'), accept: { 'text/html': ['.html', '.htm'] } }]
         });
         const writable = await handle.createWritable();
         await writable.write(new Blob([text], { type: 'text/html;charset=utf-8' }));
         await writable.close();
-        toast('已导出 ' + handle.name);
+        toast(T('已导出') + ' ' + handle.name);
         return true;
       } catch (err) {
         if (err && err.name === 'AbortError') return false;
@@ -1079,7 +1120,7 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-    toast('已下载 ' + name);
+    toast(T('已下载') + ' ' + name);
     return true;
   }
 
@@ -1087,7 +1128,7 @@
     if (!app.settings) return;
     const text = typeof md === 'string' ? md : app.raw;
     const theme = resolveTheme(app.settings.theme);
-    toast('正在生成 HTML…');
+    toast(T('正在生成 HTML…'));
 
     const built = buildArticle(text, app.settings, null);
     // 附着到页面（不可见）以确保 Mermaid / Canvas iframe 正常完成渲染
@@ -1103,12 +1144,12 @@
       await embedCanvasSnapshots(built.article);
       const heading = built.article.querySelector('h1');
       const title = ((heading && heading.textContent) || '').trim() ||
-        exportFileName(app.fileName).replace(/\.html$/i, '') || 'Markdown 文档';
+        exportFileName(app.fileName).replace(/\.html$/i, '') || T('Markdown 文档');
       const css = await loadExportCss();
       const html = buildHtmlDocument(title, built.article.outerHTML, css, theme);
       await saveHtmlFile(html, app.fileName || title);
     } catch (err) {
-      toast('导出 HTML 失败：' + ((err && err.message) || err));
+      toast(T('导出 HTML 失败：') + ((err && err.message) || err));
     } finally {
       holder.remove();
     }
@@ -1140,7 +1181,7 @@
   async function switchToFile(fileHandle, name, overlay, ta, nameInput, updatePreview) {
     try {
       if (!(await ensureDirPermission(fileHandle, true))) {
-        dirStatus(overlay, '没有该文件读写权限');
+        dirStatus(overlay, T('没有该文件读写权限'));
         return;
       }
       if (app.fileName) {
@@ -1156,7 +1197,7 @@
       } else {
         const file = await fileHandle.getFile();
         if (file.size > DIR_MAX_BYTES) {
-          dirStatus(overlay, '文件超过 5MB，未载入：' + name);
+          dirStatus(overlay, T('文件超过 5MB，未载入：') + name);
           return;
         }
         content = await file.text();
@@ -1174,9 +1215,9 @@
       overlay.querySelectorAll('.md-files-row').forEach(function (row) {
         row.classList.toggle('active', row.getAttribute('data-name') === name);
       });
-      dirStatus(overlay, '已打开 ' + name + '（Ctrl+S 写回原文件）');
+      dirStatus(overlay, T('已打开') + ' ' + name + T('（Ctrl+S 写回原文件）'));
     } catch (err) {
-      dirStatus(overlay, '打开文件失败：' + ((err && err.message) || err));
+      dirStatus(overlay, T('打开文件失败：') + ((err && err.message) || err));
     }
   }
 
@@ -1189,14 +1230,14 @@
     if (!list) return;
 
     if (!dir) {
-      list.innerHTML = '<div class="md-files-empty">点击「选择目录」浏览本地文件</div>';
+      list.innerHTML = '<div class="md-files-empty">' + T('点击「选择目录」浏览本地文件') + '</div>';
       if (crumb) crumb.textContent = '';
       if (upBtn) upBtn.disabled = true;
       if (refreshBtn) refreshBtn.disabled = true;
       return;
     }
     if (!(await ensureDirPermission(dir, false))) {
-      list.innerHTML = '<div class="md-files-empty">没有目录读取权限</div>';
+      list.innerHTML = '<div class="md-files-empty">' + T('没有目录读取权限') + '</div>';
       return;
     }
     if (crumb) crumb.textContent = app.dirStack.map(function (h) { return h.name; }).join(' / ');
@@ -1214,9 +1255,9 @@
         if (handle.kind === 'directory') dirs.push({ name: name, handle: handle });
         else files.push({ name: name, handle: handle });
       }
-      if (count > DIR_MAX_ENTRIES) dirStatus(overlay, '文件过多，仅显示前 ' + DIR_MAX_ENTRIES + ' 项');
+      if (count > DIR_MAX_ENTRIES) dirStatus(overlay, T('文件过多，仅显示前 ') + DIR_MAX_ENTRIES + T('项'));
     } catch (err) {
-      list.innerHTML = '<div class="md-files-empty">读取目录失败：' +
+      list.innerHTML = '<div class="md-files-empty">' + T('读取目录失败：') +
         escapeHtml((err && err.message) || err) + '</div>';
       return;
     }
@@ -1264,7 +1305,7 @@
         item.name === app.fileName);
     });
     if (!dirs.length && !files.length) {
-      list.innerHTML = '<div class="md-files-empty">此目录为空</div>';
+      list.innerHTML = '<div class="md-files-empty">' + T('此目录为空') + '</div>';
     }
   }
 
@@ -1277,7 +1318,7 @@
       const act = btn.getAttribute('data-file');
       if (act === 'pick') {
         if (typeof window.showDirectoryPicker !== 'function') {
-          dirStatus(overlay, '当前页面不支持目录选择，请在独立编辑器页使用');
+          dirStatus(overlay, T('当前页面不支持目录选择，请在独立编辑器页使用'));
           return;
         }
         // 必须在用户手势中直接调用
@@ -1286,7 +1327,7 @@
           return renderDirPanel(overlay, ta, nameInput, updatePreview);
         }).catch(function (err) {
           if (err && err.name === 'AbortError') return;
-          dirStatus(overlay, '选择目录失败：' + ((err && err.message) || err));
+          dirStatus(overlay, T('选择目录失败：') + ((err && err.message) || err));
         });
       } else if (act === 'up') {
         if (app.dirStack.length > 1) {
@@ -1361,6 +1402,8 @@
       '<div class="md-editor-status">输入自动暂存到浏览器 · Ctrl+S 保存文件 · Esc 取消</div>';
     document.body.appendChild(overlay);
 
+    localizeDom(overlay);
+
     const ta = overlay.querySelector('.md-editor-input');
     const nameInput = overlay.querySelector('.md-editor-name');
     const preview = overlay.querySelector('.md-editor-preview');
@@ -1430,7 +1473,7 @@
           const ok = await saveFile(ta.value, app.fileName);
           if (ok) app.dirty = false;
         } catch (err) {
-          toast('保存失败：' + ((err && err.message) || err));
+          toast(T('保存失败：') + ((err && err.message) || err));
         }
       } else if (act === 'html') {
         app.raw = ta.value;
@@ -1442,9 +1485,9 @@
           ta.value = draft;
           app.raw = draft;
           updatePreview();
-          toast('已恢复草稿');
+          toast(T('已恢复草稿'));
         } else {
-          toast('没有草稿');
+          toast(T('没有草稿'));
         }
       } else if (act === 'done') {
         clearTimeout(timer);
@@ -1455,7 +1498,7 @@
         try {
           await doRender();
         } catch (err) {
-          toast('渲染失败：' + ((err && err.message) || err));
+          toast(T('渲染失败：') + ((err && err.message) || err));
         }
       } else if (act === 'cancel') {
         closeEditor(false);
@@ -1492,6 +1535,8 @@
       '<button type="button" class="md-edit-icon" data-act="edit" ' +
         'title="编辑 Markdown" aria-label="编辑 Markdown">🖊</button>';
 
+    localizeDom(bar);
+
     bar.addEventListener('click', function (e) {
       const btn = e.target.closest('button');
       if (!btn) return;
@@ -1506,19 +1551,19 @@
         enterEditor();
       } else if (act === 'save') {
         saveFile(app.raw).catch(function (err) {
-          toast('保存失败：' + ((err && err.message) || err));
+          toast(T('保存失败：') + ((err && err.message) || err));
         });
       } else if (act === 'html') {
         exportHtml(app.raw).catch(function (err) {
-          toast('导出失败：' + ((err && err.message) || err));
+          toast(T('导出失败：') + ((err && err.message) || err));
         });
       } else if (act === 'copy') {
         copyText(app.raw).then(function () {
-          btn.textContent = '已复制';
-          setTimeout(function () { btn.textContent = '复制源码'; }, 1200);
+          btn.textContent = T('已复制');
+          setTimeout(function () { btn.textContent = T('复制源码'); }, 1200);
         }).catch(function () {
-          btn.textContent = '复制失败';
-          setTimeout(function () { btn.textContent = '复制源码'; }, 1200);
+          btn.textContent = T('复制失败');
+          setTimeout(function () { btn.textContent = T('复制源码'); }, 1200);
         });
       }
     });
@@ -1546,7 +1591,7 @@
     let settings;
     try {
       const data = await chrome.storage.sync.get('settings');
-      settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
+      settings = normalizeSettings(data.settings);
     } catch (e) {
       settings = DEFAULT_SETTINGS;
     }
@@ -1599,6 +1644,7 @@
   async function boot() {
     // 独立编辑器页：从 session 读取本地文件内容，直接进入编辑器
     if (location.pathname === '/editor.html') {
+      localizeDom(document.body); // 编辑器页 body 只有一行启动提示，可安全本地化
       // URL 参数 name 优先：session 是全局共享的，多个编辑器标签页会争用，
       // 只有 URL 名字与每个标签页一一对应，不会被别的标签页覆盖成随机名。
       let urlName = '';
@@ -1621,23 +1667,24 @@
           const removeKey = (fileKey && bag[fileKey]) ? fileKey : 'pendingFile';
           await chrome.storage.session.remove(removeKey);
         } else {
-          app.raw = '# 新建文档\n\n开始编辑…\n';
+          app.raw = '# ' + T('新建文档') + '\n\n' + T('开始编辑…') + '\n';
         }
         app.fileName = name;
         let settings;
         try {
           const s = await chrome.storage.sync.get('settings');
-          settings = Object.assign({}, DEFAULT_SETTINGS, s.settings || {});
+          settings = normalizeSettings(s.settings);
         } catch (e) {
           settings = DEFAULT_SETTINGS;
         }
         app.settings = settings;
         app.originalBody = '';
+        document.title = T('Markdown 编辑器');
         const bootEl = document.getElementById('boot');
         if (bootEl) bootEl.remove();
         enterEditor();
       } catch (e) {
-        document.body.textContent = '打开编辑器失败：' + ((e && e.message) || e);
+        document.body.textContent = T('打开编辑器失败：') + ((e && e.message) || e);
       }
       return;
     }
@@ -1648,7 +1695,7 @@
   chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
     if (!message || message.type !== 'open-editor') return false;
     if (!app.settings || !app.raw) {
-      sendResponse({ ok: false, reason: '当前页面没有可编辑的 Markdown' });
+      sendResponse({ ok: false, reason: T('当前页面没有可编辑的 Markdown') });
       return true;
     }
     try {
@@ -1657,6 +1704,17 @@
     } catch (e) {
       sendResponse({ ok: false, reason: String((e && e.message) || e) });
     }
+    return true;
+  });
+
+  // 弹窗里「将当前站点加入规则」后立刻重跑一次匹配，省去手动刷新
+  chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
+    if (!message || message.type !== 're-init') return false;
+    init().then(function () {
+      sendResponse({ ok: true, rendered: !!document.getElementById(ROOT_ID) });
+    }).catch(function (e) {
+      sendResponse({ ok: false, reason: String((e && e.message) || e) });
+    });
     return true;
   });
 

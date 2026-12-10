@@ -15,7 +15,7 @@
 | `icon-300.png` | 最终版扩展 logo（1:1，300×300）：黑底白色大写 `{MD}` 格式化、右上角 ✎ 可编辑、下方 ⬇ 下载保存；已手工去杂色 | Store listings → Extension logo |
 | `icon-128.png` | 最终版 manifest 图标，由 `icon-300.png` 等比缩小生成 | 随 zip 上传 |
 | `gen-icon.js` | 从 `icon-300.png` 缩放生成 `icon-128.png`（`node store/gen-icon.js`）；改 300 版后重跑即可同步 128 版 | — |
-| `edge-md-render-v1.1.0.zip` | 最新发布包（2026-12-07 重新打包，含左侧目录栏，22 个文件，约 827 KB） | Partner Center → 上传扩展包 |
+| `edge-md-render-v1.1.1.zip` | 最新发布包（2026-12-10 重新打包，含中/英/日界面、新默认规则、快捷加规则、文件名 UTF-8 修复，23 个文件，约 837 KB） | Partner Center → 上传扩展包 |
 
 > 图标缓存：Edge 会按文件路径缓存扩展图标。若以后再改图标内容，需换新文件名（如 `icon-300.png` → `icon-300-v5.png`）并同步更新 `manifest.json` 的 `icons`，再在 `edge://extensions` 点「重新加载」才会生效。当前这两个是最终文件，勿轻易改名。
 
@@ -29,7 +29,7 @@
 
 ## 一个必须注意的问题
 
-默认匹配地址是内网 `http://10.126.126.1:3000/attachments/*`，审核服务器访问不到。审核说明（`4-certification-notes.md`）里已经写了解决办法：让审核员在选项页加一条公开匹配模式 `https://raw.githubusercontent.com/*`，用公开的 .md 文件测试。这是合规的——扩展本来就支持用户自定义匹配地址。
+默认匹配地址包含本地 `http://127.0.0.1:3000/attachments/*`、内网 `http://10.126.126.1:3000/attachments/*`，以及本地文件 `file:///*.md`、`file://wsl$*.md`。审核服务器访问不到内网地址。审核说明（`4-certification-notes.md`）里已经写了解决办法：让审核员在选项页加一条公开匹配模式 `https://raw.githubusercontent.com/*`，用公开的 .md 文件测试。这是合规的——扩展本来就支持用户自定义匹配地址。
 
 如果你希望上架版本**开箱即用**给公网用户，可以考虑把 manifest 和 `content.js` / `background.js` / `options.js` 里的默认 `patterns` 改成通用规则，例如：
 
@@ -41,26 +41,37 @@ patterns: [
 ]
 ```
 
-当前交付的版本保留了你的内网默认地址，未做这个改动。
+当前交付的版本保留了本地、内网和 `file://` 默认地址，未改成公网通用规则。
 
 ## 发布包（最新版已重新打包，可直接上传）
 
-`edge-md-render-v1.1.0.zip`（本目录下，847,337 字节 ≈ 827.5 KB，对应 manifest v1.1.0）于 **2026-12-07** 重新打包，已包含编辑器左侧目录栏（`files.html` / `files.css` / `files.js`）及此前所有改动。已核对：
+`edge-md-render-v1.1.1.zip`（本目录下，857,078 字节 ≈ 837 KB，对应 manifest v1.1.1）于 **2026-12-10** 重新打包。
+
+相比 1.1.0 新增：
+
+- **界面多语言**：`i18n.js`（161 条词条，英/日全覆盖）。按 `chrome.i18n.getUILanguage()` 判定，`ja*`→日文、`zh*`→中文、其余→英文；找不到的文案原样回退中文，不会出现空字符串。工具栏、弹窗、设置页、编辑器、目录栏、各对话框均已接入，同时同步 `<html lang>`。
+- **默认匹配规则改为 4 条**：`http://127.0.0.1:3000/attachments/*`、`http://10.126.126.1:3000/attachments/*`、`file:///*.md`、`file://wsl$*.md`。旧配置若仍是当初那条唯一的 `10.126.126.1` 规则，会自动迁移到新 4 条；用户自己加过的规则不动。
+- **快捷加规则**：弹窗新增「将当前站点加入规则」，点击把当前页来源（`origin/*`，本地文件取所在目录）写进规则并立即让当前页按新规则渲染，无需刷新。
+- **文件名修复**：`defaultFileName()` 先按 UTF-8 `decodeURIComponent` 解码，只有完整 UUID 才截短为 8 位，普通文件名中的短横线一律保留，不再出现 `%E4%B8%AD` 或 `abc-` 这种截断。
+
+> 2026-12-10 已核对：ZIP CRC 通过、`manifest.json` 在根目录、23 个文件与磁盘逐字节一致、`i18n.js` 已在 `content_scripts` 首位。
+
+已核对：
 
 - ZIP CRC 校验通过，`manifest.json` 在压缩包根目录，没有多套一层文件夹
 - manifest 的 `name` / `description` 已与商店文案同步，上传后 Extension name / Short description 分别为「Markdown 渲染助手 — Forgejo 文本附件」和材料中的短描述
-- 共 22 个运行必需文件，全部在包内，无缺失
+- 共 23 个运行必需文件，全部在包内，无缺失
 - ZIP 内每个文件与当前磁盘文件逐字节一致，确为最新代码
 - 图标尺寸正确：`store/icon-300.png` 为 300×300，`store/icon-128.png` 为 128×128
 - 只含扩展运行必需文件；上架文案、`privacy-policy.html`、`gen-icon.js` 等辅助文件没有打进去
 
-旧版 `edge-md-render-v1.0.0.zip` 已删除，避免误上传。
+旧版 `edge-md-render-v1.1.0.zip` / `v1.0.0.zip` 已删除，避免误上传。
 
-重新打包：用 Python `zipfile` 按上述 22 个文件的相对路径写入 zip（`manifest.json` 必须在根目录），或先复制必需文件到干净目录再压缩；勿把 `store/*.md`、`store/privacy-policy.html`、`store/gen-icon.js` 打进包里。
+重新打包：用 Python `zipfile` 按上述 23 个文件的相对路径写入 zip（`manifest.json` 必须在根目录），或先复制必需文件到干净目录再压缩；勿把 `store/*.md`、`store/privacy-policy.html`、`store/gen-icon.js` 打进包里。
 
 ## 提交步骤速查
 
-1. 打开 <https://partner.microsoft.com/dashboard> → Edge → Create new extension → 上传 `edge-md-render-v1.1.0.zip`。
+1. 打开 <https://partner.microsoft.com/dashboard> → Edge → Create new extension → 上传 `edge-md-render-v1.1.1.zip`。
 2. Availability → Public 或 Hidden。
 3. Properties → 填 Category（建议 Developer Tools）。
 4. Privacy → 按 `2-permission-justifications.md` 填每项权限理由；远程代码选 No；数据收集据实勾选；贴隐私政策 URL。

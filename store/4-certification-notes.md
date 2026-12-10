@@ -7,9 +7,9 @@
 ## How to test
 
 1. Install the extension and open the toolbar icon → Options.
-2. The default match pattern is `http://10.126.126.1:3000/attachments/*` (a private test server). **Add this public pattern to test:**
+2. The default match patterns include local and private-network addresses (a private test server), which certification servers cannot reach. **Add this public pattern to test:**
    `https://raw.githubusercontent.com/*`
-   Then click Save.
+   Then click Save. (Alternative: open any page and click the toolbar icon → `将当前站点加入规则` / "Add current site to rules" to whitelist that site in one click.)
 3. Open a public plain-text Markdown file, for example:
    `https://raw.githubusercontent.com/markedjs/marked/master/readme.md`
    Expected: the raw text is automatically rendered as a formatted document. A floating toolbar appears in the top-right corner.
@@ -27,6 +27,8 @@
 
 ## Notes
 
+- The UI is localized into Chinese, English and Japanese, chosen automatically from the browser UI language (`chrome.i18n.getUILanguage`). On an English browser the toolbar reads `View source` / `Save as` / `Export HTML`; the Chinese labels quoted above are only for reference.
+- The `.md` save dialog reuses the attachment's file name decoded as UTF-8, so non-ASCII names are preserved.
 - No login, account, or test credentials are required.
 - No network service is operated by the developer; no data is collected.
 - The extension does nothing on pages that do not match the configured patterns.

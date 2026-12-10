@@ -1,14 +1,36 @@
 'use strict';
 
+const DEFAULT_PATTERNS = [
+  'http://127.0.0.1:3000/attachments/*',
+  'http://10.126.126.1:3000/attachments/*',
+  'file:///*.md',
+  'file://wsl$*.md'
+];
+const LEGACY_DEFAULT_PATTERNS = ['http://10.126.126.1:3000/attachments/*'];
+
 const DEFAULT_SETTINGS = {
   enabled: true,
   autoRender: true,
-  patterns: ['http://10.126.126.1:3000/attachments/*'],
+  patterns: DEFAULT_PATTERNS.slice(),
   theme: 'light',
   forceInline: false,
   highlightCode: true,
   renderMermaid: true
 };
+
+// 只迁移“从未自定义过规则”的旧配置；用户自己加过的规则原样保留
+function normalizeSettings(settings) {
+  const cfg = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+  if (!Array.isArray(cfg.patterns) || !cfg.patterns.length) {
+    cfg.patterns = DEFAULT_PATTERNS.slice();
+  } else if (
+    cfg.patterns.length === 1 &&
+    cfg.patterns[0] === LEGACY_DEFAULT_PATTERNS[0]
+  ) {
+    cfg.patterns = DEFAULT_PATTERNS.slice();
+  }
+  return cfg;
+}
 
 const BASE_RULE_ID = 100;
 
@@ -73,7 +95,11 @@ async function loadAndSync() {
     await syncRules(DEFAULT_SETTINGS);
     return;
   }
-  await syncRules(data.settings);
+  const normalized = normalizeSettings(data.settings);
+  if (JSON.stringify(normalized.patterns) !== JSON.stringify(data.settings.patterns)) {
+    await chrome.storage.sync.set({ settings: normalized });
+  }
+  await syncRules(normalized);
 }
 
 chrome.runtime.onInstalled.addListener(loadAndSync);

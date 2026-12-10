@@ -1,15 +1,41 @@
 (function () {
   'use strict';
 
+  var T = (window.__mdI18n && window.__mdI18n.t) || function (s) { return s; };
+  var localizeDom = (window.__mdI18n && window.__mdI18n.localizeDom) || function () {};
+  localizeDom(document.body);
+  document.title = T('Forgejo Markdown 渲染 · 设置');
+
+  const DEFAULT_PATTERNS = [
+    'http://127.0.0.1:3000/attachments/*',
+    'http://10.126.126.1:3000/attachments/*',
+    'file:///*.md',
+    'file://wsl$*.md'
+  ];
+  const LEGACY_DEFAULT_PATTERNS = ['http://10.126.126.1:3000/attachments/*'];
+
   const DEFAULT_SETTINGS = {
     enabled: true,
     autoRender: true,
-    patterns: ['http://10.126.126.1:3000/attachments/*'],
+    patterns: DEFAULT_PATTERNS.slice(),
     theme: 'light',
     forceInline: false,
     highlightCode: true,
     renderMermaid: true
   };
+
+  function normalizeSettings(settings) {
+    const cfg = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+    if (!Array.isArray(cfg.patterns) || !cfg.patterns.length) {
+      cfg.patterns = DEFAULT_PATTERNS.slice();
+    } else if (
+      cfg.patterns.length === 1 &&
+      cfg.patterns[0] === LEGACY_DEFAULT_PATTERNS[0]
+    ) {
+      cfg.patterns = DEFAULT_PATTERNS.slice();
+    }
+    return cfg;
+  }
 
   const els = {
     enabled: document.getElementById('enabled'),
@@ -57,24 +83,29 @@
 
   async function load() {
     const data = await chrome.storage.sync.get('settings');
-    fill(Object.assign({}, DEFAULT_SETTINGS, data.settings || {}));
+    const merged = normalizeSettings(data.settings);
+    fill(merged);
+    // 旧版单条默认规则迁移后写回，避免每次打开都重新计算
+    if (data.settings && JSON.stringify(merged.patterns) !== JSON.stringify(data.settings.patterns)) {
+      await chrome.storage.sync.set({ settings: merged });
+    }
   }
 
   els.save.addEventListener('click', async function () {
     const settings = collect();
     if (!settings.patterns.length) {
-      setStatus('请至少填写一个匹配地址');
+      setStatus(T('请至少填写一个匹配地址'));
       return;
     }
     await chrome.storage.sync.set({ settings: settings });
-    setStatus('已保存');
+    setStatus(T('已保存'));
   });
 
   els.reset.addEventListener('click', async function () {
     await chrome.storage.sync.set({ settings: DEFAULT_SETTINGS });
     fill(DEFAULT_SETTINGS);
-    setStatus('已恢复默认');
+    setStatus(T('已恢复默认'));
   });
 
-  load();
+  load().catch(function () {});
 })();
