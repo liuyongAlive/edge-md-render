@@ -284,6 +284,19 @@
   function defaultFileName() {
     // 独立编辑器页没有附件 URL，固定用一个稳定名字，避免回退成 "editor.html.md"
     if (location.pathname === '/editor.html') return 'document.md';
+    // 附件页的 <title> 通常就是 Content-Disposition 里的原始文件名（含中文），优先用它；
+    // 部分浏览器会把标题写成百分号编码，这里同样按 UTF-8 解码，解码失败则放弃该分支
+    let pageTitle = '';
+    try {
+      pageTitle = decodeURIComponent(String(document.title || '').trim());
+    } catch (e) {
+      pageTitle = '';
+    }
+    if (pageTitle && pageTitle.length <= 120 && pageTitle.indexOf('://') === -1 &&
+        /\.(md|markdown|mdown|txt)$/i.test(pageTitle) &&
+        !/[\\/:*?"<>|\x00-\x1f]/.test(pageTitle)) {
+      return pageTitle;
+    }
     let seg = location.pathname.split('/').filter(Boolean).pop() || 'document';
     // location.pathname 可能是百分号编码（中文/日文/空格），先按 UTF-8 解码
     try {
