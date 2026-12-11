@@ -10,7 +10,7 @@
 |---|---|
 | 自动渲染 | 命中匹配规则的纯文本页面直接渲染，右上角工具栏可随时「查看源码」 |
 | 代码高亮 | 内置 highlight.js，覆盖 JS/TS/Python/Java/Go/Rust/SQL/YAML/JSON/Bash 等，浅深色主题 |
-| Mermaid 图表 | `mermaid` 代码块渲染为 SVG 流程图、时序图等，库随包内置、按需加载 |
+| Mermaid 图表 | `mermaid` 代码块及 `erDiagram` / `flowchart` / `gantt` / `pie` 等图类型标记均渲染为 SVG，库随包内置、按需加载 |
 | SVG / Canvas | `svg` 代码块与内联 `<svg>` 直接渲染；`canvas` 代码块在沙箱 iframe 中运行绘图代码 |
 | 编辑与另存 | 页面内分栏编辑 + 实时预览，`Ctrl+S` 另存为 `.md`，草稿自动暂存 |
 | 导出 HTML | 生成单文件自包含 HTML，样式、高亮、图表全部内嵌，离线可开 |

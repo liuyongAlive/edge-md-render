@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Markdown 渲染助手 — Forgejo 文本附件",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "打开纯文本自动渲染 Markdown，支持代码高亮、Mermaid 图表、源码编辑、另存为 .md 与导出独立 HTML。",
   "icons": {
     "128": "store/icon-128.png",

@@ -411,12 +411,73 @@
     });
   }
 
+  // ```mermaid 之外的图类型标记（如 ```erDiagram）也交给 Mermaid 渲染。
+  // 值为空串表示源码本身已带图类型关键字，按原文渲染；其它值在源码缺少关键字时自动补上。
+  const MERMAID_LANG_KEYWORDS = {
+    mermaid: '', mmd: '',
+    erdiagram: 'erDiagram', er: 'erDiagram',
+    flowchart: 'flowchart', graph: 'flowchart',
+    sequencediagram: 'sequenceDiagram', sequence: 'sequenceDiagram',
+    classdiagram: 'classDiagram', class: 'classDiagram',
+    statediagram: 'stateDiagram-v2', state: 'stateDiagram-v2',
+    gantt: 'gantt', pie: 'pie', journey: 'journey',
+    gitgraph: 'gitGraph', mindmap: 'mindmap',
+    timeline: 'timeline', sankey: 'sankey-beta', 'sankey-beta': 'sankey-beta',
+    xychart: 'xychart-beta', 'xychart-beta': 'xychart-beta',
+    block: 'block-beta', 'block-beta': 'block-beta',
+    packet: 'packet-beta', 'packet-beta': 'packet-beta',
+    radar: 'radar-beta', 'radar-beta': 'radar-beta',
+    requirement: 'requirementDiagram', requirementsdiagram: 'requirementDiagram',
+    c4context: 'c4Context', c4container: 'c4Container', c4component: 'c4Component',
+    c4dynamic: 'c4Dynamic', c4deployment: 'c4Deployment'
+  };
+
+  // 从源码首行反推图类型；graph 只在带方向（TD/LR/...）时才认，避免误伤 Graphviz
+  const MERMAID_SOURCE_KEYWORDS = [
+    'erDiagram', 'classDiagram', 'stateDiagram-v2', 'stateDiagram',
+    'sequenceDiagram', 'flowchart', 'gantt', 'pie', 'journey',
+    'gitGraph', 'mindmap', 'timeline', 'sankey-beta', 'xychart-beta',
+    'block-beta', 'packet-beta', 'radar-beta', 'requirementDiagram',
+    'c4Context', 'c4Container', 'c4Component', 'c4Dynamic', 'c4Deployment'
+  ];
+
+  function mermaidKeywordFromSource(source) {
+    const m = /^\s*([A-Za-z][\w-]*)/.exec(source || '');
+    if (!m) return '';
+    const lower = m[1].toLowerCase();
+    for (let i = 0; i < MERMAID_SOURCE_KEYWORDS.length; i++) {
+      if (MERMAID_SOURCE_KEYWORDS[i].toLowerCase() === lower) {
+        return MERMAID_SOURCE_KEYWORDS[i];
+      }
+    }
+    if (lower === 'graph' && /^\s*graph\s+(?:TD|TB|LR|RL|BT)\b/i.test(source)) return 'graph';
+    return '';
+  }
+
   function convertMermaidBlocks(article) {
     const blocks = [];
     Array.from(article.querySelectorAll('pre > code')).forEach(function (code) {
-      if (!/(^|\s)language-(mermaid|mmd)(\s|$)/i.test(code.className || '')) return;
+      const classMatch = /(^|\s)language-([\w+#.-]+)/i.exec(code.className || '');
+      const lang = classMatch ? classMatch[2].toLowerCase() : '';
+      const rawSource = code.textContent || '';
+
+      // null = 不是 Mermaid 代码块；'' = 按原文渲染；其它 = 需要补齐的关键字
+      let keyword = null;
+      if (lang && Object.prototype.hasOwnProperty.call(MERMAID_LANG_KEYWORDS, lang)) {
+        keyword = MERMAID_LANG_KEYWORDS[lang];
+      } else if (!lang || /^(text|plaintext|txt)$/i.test(lang)) {
+        const detected = mermaidKeywordFromSource(rawSource);
+        if (detected) keyword = detected;
+      }
+      if (keyword === null) return;
+
+      let source = rawSource.trim();
+      if (keyword && !mermaidKeywordFromSource(source)) {
+        source = keyword + '\n' + source;
+      }
+      if (!source) return;
+
       const pre = code.parentNode;
-      const source = code.textContent || '';
       const wrap = document.createElement('div');
       wrap.className = 'mermaid-block';
       const target = document.createElement('div');
@@ -836,7 +897,9 @@
     '甘特图 gantt': 'gantt\n  title 项目计划\n  dateFormat YYYY-MM-DD\n  section 阶段一\n  需求分析 :a1, 2026-01-01, 3d\n  开发 :a2, after a1, 7d\n  section 阶段二\n  测试 :a3, after a2, 3d',
     '思维导图 mindmap': 'mindmap\n  root((主题))\n    分支一\n      子节点 A\n      子节点 B\n    分支二\n      子节点 C',
     '状态图 state': 'stateDiagram-v2\n  [*] --> 待处理\n  待处理 --> 处理中: 开始\n  处理中 --> 完成: 结束\n  完成 --> [*]',
-    '类图 class': 'classDiagram\n  class User {\n    +String name\n    +String email\n    +login()\n  }\n  class Order {\n    +int id\n  }\n  User --> Order'
+    '类图 class': 'classDiagram\n  class User {\n    +String name\n    +String email\n    +login()\n  }\n  class Order {\n    +int id\n  }\n  User --> Order',
+    'ER 图 erDiagram': 'erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE-ITEM : contains\n  CUSTOMER {\n    string name\n    string email\n  }\n  ORDER {\n    int id\n    date createdAt\n  }',
+    '饼图 pie': 'pie title 时间分配\n  "工作" : 40\n  "学习" : 25\n  "休息" : 35'
   };
 
   function openMermaidDialog(ta, overlay) {

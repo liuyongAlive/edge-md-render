@@ -21,7 +21,7 @@
    - `复制源码` ("Copy source") copies the Markdown to the clipboard.
 5. Optional features (all can be toggled in Options):
    - Syntax highlighting: open a Markdown file containing a fenced `js` / `python` code block; tokens should be colored.
-   - Mermaid: open a Markdown file containing a `mermaid` code block; an SVG diagram should be rendered. The Mermaid library is bundled in the extension and injected on demand — no network request is made.
+   - Mermaid: open a Markdown file containing a `mermaid` code block, or a diagram-type block such as `erDiagram`, `flowchart`, `gantt` or `pie`; an SVG diagram should be rendered. The Mermaid library is bundled in the extension and injected on demand — no network request is made.
    - SVG / Canvas: open a Markdown file containing an inline `<svg>...</svg>` element or a fenced `svg` block; the vector graphic renders inline. A fenced `canvas` block (JavaScript drawing code using the provided `canvas` / `ctx` variables) renders in an isolated sandboxed iframe. The editor toolbar also offers `◇ SVG` and `▤ Canvas` templates.
    - Force inline: enable it in Options if the target server sends attachments as downloads. It only changes `Content-Disposition` for matching URLs.
 

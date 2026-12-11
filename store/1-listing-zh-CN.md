@@ -20,7 +20,7 @@ Markdown 渲染助手 — Forgejo 文本附件
 主要功能：
 • 自动渲染：匹配地址打开后即时渲染，右上角工具栏可随时切回源码。
 • 代码高亮：内置 highlight.js，支持 JavaScript、TypeScript、Python、Java、Go、Rust、SQL、YAML、JSON、Bash 等常见语言，浅色/深色主题自适应。
-• Mermaid 图表：识别 mermaid 代码块并渲染为 SVG 流程图、时序图等，本地打包、按需加载，不访问外部服务。
+• Mermaid 图表：识别 mermaid 代码块及 erDiagram、流程图、时序图、甘特图、饼图等多种图类型标记并渲染为 SVG，本地打包、按需加载，不访问外部服务。
 • 编辑与另存：在页面内直接编辑 Markdown，右侧实时预览，支持 Ctrl+S 另存为 .md 文件，编辑内容自动暂存到浏览器。
 • 导出独立 HTML：点「转 HTML」即可把当前文档生成一个自带样式的单文件 HTML，标题、表格、提示块、代码高亮与图表全部内嵌，可直接分享或离线打开，不依赖扩展或网络。
 • 可配置：匹配地址、自动渲染、主题、代码高亮、图表渲染均可在选项页开关。
@@ -58,7 +58,7 @@ When you open an attachment link on a self-hosted Forgejo / Gitea instance — o
 Features:
 • Auto render — matched pages render instantly; the floating toolbar switches back to source at any time.
 • Syntax highlighting — bundled highlight.js covers JavaScript, TypeScript, Python, Java, Go, Rust, SQL, YAML, JSON, Bash and more, with light/dark themes.
-• Mermaid diagrams — `mermaid` code blocks render as SVG flowcharts and sequence diagrams. The library ships inside the extension and loads on demand; no external service is contacted.
+• Mermaid diagrams — `mermaid` code blocks and diagram-type tags such as `erDiagram`, flowchart, sequence, Gantt and pie render as SVG. The library ships inside the extension and loads on demand; no external service is contacted.
 • Edit and save — edit the Markdown in place with a live preview, press Ctrl+S to save as `.md`, and your draft is auto-kept in the browser.
 • Self-contained HTML export — one click produces a single `.html` file with styles, highlighted code and diagrams inlined; share it or open it offline with no extension and no network.
 • One-click rules — “Add current site to rules” in the popup whitelists the current site and renders it right away.

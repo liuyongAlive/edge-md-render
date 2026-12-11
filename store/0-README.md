@@ -15,7 +15,7 @@
 | `icon-300.png` | 最终版扩展 logo（1:1，300×300）：黑底白色大写 `{MD}` 格式化、右上角 ✎ 可编辑、下方 ⬇ 下载保存；已手工去杂色 | Store listings → Extension logo |
 | `icon-128.png` | 最终版 manifest 图标，由 `icon-300.png` 等比缩小生成 | 随 zip 上传 |
 | `gen-icon.js` | 从 `icon-300.png` 缩放生成 `icon-128.png`（`node store/gen-icon.js`）；改 300 版后重跑即可同步 128 版 | — |
-| `edge-md-render-v1.1.1.zip` | 最新发布包（2026-12-10 重新打包，含中/英/日界面、新默认规则、快捷加规则、文件名 UTF-8 修复，23 个文件，约 837 KB） | Partner Center → 上传扩展包 |
+| `edge-md-render-v1.1.2.zip` | 最新发布包（2026-12-11 重新打包，含中/英/日界面、新默认规则、快捷加规则、文件名 UTF-8 修复、erDiagram 等图类型渲染，23 个文件，约 838 KB） | Partner Center → 上传扩展包 |
 
 > 图标缓存：Edge 会按文件路径缓存扩展图标。若以后再改图标内容，需换新文件名（如 `icon-300.png` → `icon-300-v5.png`）并同步更新 `manifest.json` 的 `icons`，再在 `edge://extensions` 点「重新加载」才会生效。当前这两个是最终文件，勿轻易改名。
 
@@ -45,7 +45,7 @@ patterns: [
 
 ## 发布包（最新版已重新打包，可直接上传）
 
-`edge-md-render-v1.1.1.zip`（本目录下，857,296 字节 ≈ 837 KB，对应 manifest v1.1.1）于 **2026-12-10** 重新打包。
+`edge-md-render-v1.1.2.zip`（本目录下，858,658 字节 ≈ 838 KB，对应 manifest v1.1.2）于 **2026-12-11** 重新打包。
 
 相比 1.1.0 新增：
 
@@ -54,7 +54,9 @@ patterns: [
 - **快捷加规则**：弹窗新增「将当前站点加入规则」，点击把当前页来源（`origin/*`，本地文件取所在目录）写进规则并立即让当前页按新规则渲染，无需刷新。
 - **文件名修复**：`defaultFileName()` 先按 UTF-8 `decodeURIComponent` 解码，只有完整 UUID 才截短为 8 位，普通文件名中的短横线一律保留，不再出现 `%E4%B8%AD` 或 `abc-` 这种截断。
 
-> 2026-12-10 已核对：ZIP CRC 通过、`manifest.json` 在根目录、23 个文件与磁盘逐字节一致、`i18n.js` 已在 `content_scripts` 首位。
+> 2026-12-11 新增：Mermaid 代码块识别扩展到 `erDiagram` / `er` / `flowchart` / `graph` / `sequenceDiagram` / `classDiagram` / `stateDiagram` / `gantt` / `pie` / `journey` / `gitGraph` / `mindmap` / `timeline` / `sankey` / `xychart` / `block` / `packet` / `radar` / `requirementDiagram` / `c4*` 等语言标记；无语言标记时按源码首行关键字兜底；图类型标记但正文缺少关键字时自动补齐。Mermaid 插入对话框新增「ER 图」和「饼图」模板。
+
+> 已核对：ZIP CRC 通过、`manifest.json` 在根目录、23 个文件与磁盘逐字节一致、`i18n.js` 已在 `content_scripts` 首位。
 
 已核对：
 
@@ -65,13 +67,13 @@ patterns: [
 - 图标尺寸正确：`store/icon-300.png` 为 300×300，`store/icon-128.png` 为 128×128
 - 只含扩展运行必需文件；上架文案、`privacy-policy.html`、`gen-icon.js` 等辅助文件没有打进去
 
-旧版 `edge-md-render-v1.1.0.zip` / `v1.0.0.zip` 已删除，避免误上传。
+旧版 `edge-md-render-v1.1.1.zip` / `v1.1.0.zip` / `v1.0.0.zip` 已删除，避免误上传。
 
 重新打包：用 Python `zipfile` 按上述 23 个文件的相对路径写入 zip（`manifest.json` 必须在根目录），或先复制必需文件到干净目录再压缩；勿把 `store/*.md`、`store/privacy-policy.html`、`store/gen-icon.js` 打进包里。
 
 ## 提交步骤速查
 
-1. 打开 <https://partner.microsoft.com/dashboard> → Edge → Create new extension → 上传 `edge-md-render-v1.1.1.zip`。
+1. 打开 <https://partner.microsoft.com/dashboard> → Edge → Create new extension → 上传 `edge-md-render-v1.1.2.zip`。
 2. Availability → Public 或 Hidden。
 3. Properties → 填 Category（建议 Developer Tools）。
 4. Privacy → 按 `2-permission-justifications.md` 填每项权限理由；远程代码选 No；数据收集据实勾选；贴隐私政策 URL。
